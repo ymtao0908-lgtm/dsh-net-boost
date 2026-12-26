@@ -1,0 +1,48 @@
+{
+  "name": "dsh-net-boost",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Stable GitHub acceleration for DeepSeek Harness: measures mirror stability with the host's own preflight command, applies the one that passes, and rolls back if it does not.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ymtao0908-lgtm/dsh-net-boost.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ymtao0908-lgtm/dsh-net-boost/issues"
+  },
+  "homepage": "https://github.com/ymtao0908-lgtm/dsh-net-boost#readme",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis-plugin",
+    "github",
+    "mirror",
+    "git-insteadof",
+    "network",
+    "acceleration",
+    "ghproxy"
+  ],
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dsh": {
+    "runtime": "host",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "license": "MIT"
+}

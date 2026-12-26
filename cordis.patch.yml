@@ -1,0 +1,9 @@
+# dsh-net-boost bundle patch
+#
+# This is the `dsh.bundle.patch` layer: when the plugin is installed (from the
+# plugins page, or `dsh plugin --profile <name> add <this package>`), the CLI
+# reads this file and appends the install row below to the profile's bundle
+# stack. Hand-adding these same two lines does the same thing.
+- insert:
+    - id: dsh-net-boost
+      name: 'dsh-net-boost'
