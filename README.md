@@ -127,4 +127,10 @@ A DSH (DeepSeek Harness) plugin that makes `github:` plugin installs survive a f
 
 This plugin measures ten public GitHub mirrors with the host's own preflight command, requires **every** round to land inside the budget, additionally demands a real shallow clone (a mirror can answer `ls-remote` perfectly and still redirect the actual fetch), writes the winner as a git `insteadOf` rewrite inside a marked managed block in `~/.gitconfig`, verifies it with that same command, and rolls back from a backup if verification fails. Probing runs against an isolated `GIT_CONFIG_GLOBAL`, so measuring never depends on — or disturbs — the live config. pnpm still fetches tarballs from `codeload.github.com`, so canonical hosts and recorded integrity hashes are untouched.
 
+## 我还在维护的其它东西 / More of my DSH work
+
+- [dsnovel](https://github.com/ymtao0908-lgtm/dsnovel) —— 中文小说「去 AI 味」打分与定向改写，带在线试用页
+- [dsh-codearts-board](https://github.com/ymtao0908-lgtm/dsh-codearts-board) —— 华为云 CodeArts 积分看板 + 多账号选号 + 用量账本
+- [dsh-reasoning-guard](https://github.com/ymtao0908-lgtm/dsh-reasoning-guard) —— 挂在 `llm/stream` 上的五道闸，掐掉卡死的那一次请求
+
 MIT.
