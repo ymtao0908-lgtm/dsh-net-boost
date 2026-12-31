@@ -61,6 +61,23 @@ pnpm 取 tarball 走的是 `codeload.github.com`，不匹配这个前缀，所�
 | `POST /plugins/dsh-net-boost/apply` | 应用某条镜像（id 走白名单） |
 | `POST /plugins/dsh-net-boost/revert` | 撤掉加速重写 |
 
+## 路由准入
+
+面板靠本机回环上的 4 条 HTTP 路由工作（`/plugins/dsh-net-boost/…`）。0.1.1 起，每条路由在进 handler 之前先过宿主的连接准入：
+
+```js
+const rejection = ctx.connection.requestRejection(req)   // 给状态码 = 拒，给 undefined = 放
+```
+
+这是宿主 `dsh-client-connection` 自己的判定（先过它的 Host/Origin 栅栏，再要求请求带着已认证的浏览器会话或已注册的 API peer）。为什么光有 `originTrusted()` 不够：那道墙判的是请求**自己声称**从哪来，而 `/apply`、`/revert` 是会改全局 gitconfig 的——一次成功的跨站请求就能把你的 git 流量指向别人控制的镜像。
+
+两个刻意的取舍：
+
+- **老宿主不 fail-closed。** 宿主没有这个 API（DSH < 0.2.3）时退回 origin 校验，并首次打一行 warn。直接拒绝会让那些宿主上整个面板 403，而这只是个加速器，不该反过来锁死自己。
+- **`connection` 不进 `inject`。** 声明成硬依赖会让不支持它的宿主直接装不上插件；走软取（`ctx.connection` 取不到再试 `ctx.get('connection')`）。`requestRejection` 自己抛错时按拒绝处理，不当放行。
+
+`originTrusted()` 原有的严口径全部保留作第二层：拒 `Origin: null`、拒重复 Origin（合并成逗号串）、拒重复 Host 头、只认 http/https。`test/route-admission.test.mjs` 11 条用例钉住以上每一条，含「`webServer.register(` 全仓只许出现一处」这个防旁路注册的源码级断言。
+
 ## 安装
 
 DSH 需要 git 在 PATH 上，Node >= 20。
@@ -103,6 +120,8 @@ github:ymtao0908-lgtm/dsh-net-boost
 - 只处理 `https://github.com/`。`git@github.com:`（SSH）形态的依赖不受这条重写影响，需要另外配。
 
 ## English
+
+Since 0.1.1 every route also passes the host's own connection admission (`ctx.connection.requestRejection(req)`) before reaching its handler — the host knows whether a connection is authenticated, a plugin reading `Origin`/`Host` headers does not. On hosts without that API (DSH < 0.2.3) the gate falls back to the plugin's stricter origin check instead of failing closed, so the panel never locks itself out; `connection` is deliberately not declared in `inject`. Tests: `npm test`.
 
 A DSH (DeepSeek Harness) plugin that makes `github:` plugin installs survive a flaky TLS handshake to `github.com`. DSH preflights every GitHub install with `git ls-remote` and aborts at 5 s (`failedAt: 'spec-host'`), so an intermittent handshake drop makes plugin installation impossible rather than merely slow.
 

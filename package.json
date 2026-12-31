@@ -1,6 +1,6 @@
 {
   "name": "dsh-net-boost",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Stable GitHub acceleration for DeepSeek Harness: measures mirror stability with the host's own preflight command, applies the one that passes, and rolls back if it does not.",
   "repository": {
@@ -44,5 +44,8 @@
       "inject": []
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
 }
